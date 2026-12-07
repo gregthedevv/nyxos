@@ -1,0 +1,30 @@
+{
+  "name": "NYX OS \u2014 AI Agent Operating System",
+  "short_name": "NYX OS",
+  "description": "Your Intelligence. Beyond Limits. An AI Agent Operating System on Elysium.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#05091f",
+  "theme_color": "#05091f",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
