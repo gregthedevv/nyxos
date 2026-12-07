@@ -952,11 +952,13 @@ body{background:#05091f}
  .nyx-hero-actions{bottom:calc(46px + clamp(22px,4vw,56px))}
  .nyx-live{bottom:calc(46px + clamp(28px,4.6vw,62px))}
 }
-/* phones: show the whole hero picture (logo and character uncropped) with the buttons under it */
+/* phones: the whole hero picture edge to edge (logo and character uncropped), buttons under it */
 @media(max-width:700px){
+ .hero{padding:72px 0 10px}
+ .nyx-hero-art{width:100%;max-width:none;border:0;border-radius:0;box-shadow:none;background:none}
  .nyx-hero-art>img{aspect-ratio:16/9;object-position:center}
  .nyx-hero-art::after{background:none}
- .nyx-hero-actions{position:static;padding:14px 12px 16px;gap:8px;flex-wrap:nowrap}
+ .nyx-hero-actions{position:static;padding:16px 16px 6px;gap:8px;flex-wrap:nowrap}
  .nyx-hero-actions .cta{flex:1 1 0;min-width:0;justify-content:center;white-space:nowrap;padding:13px 10px}
 }
 #markets{padding-top:clamp(40px,7vh,84px)}
