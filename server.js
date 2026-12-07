@@ -1,11 +1,11 @@
-// Inkbot — local server (npm start). On Vercel you don't need this file:
+// NYX OS — local server (npm start). On Vercel you don't need this file:
 // Vercel serves /public and runs the functions in /api automatically.
 //   GET  /            → files from ./public
 //   GET  /api/markets → live prices (?vs=usd|idr), cached 60 s
 //   GET  /api/launches → token lists + token details (Montra, Elysium) (new/trending/top/gainers/active/search/token)
 //   GET  /api/base    → every Montra token (trending/volume/gainers/new/search/token/chart)
 //   GET  /api/x/*     → Sign in with X (login, callback, me, logout)
-//   POST /api/agent   → chat with the Inkbot AI agent (needs ANTHROPIC_API_KEY)
+//   POST /api/agent   → chat with the NYX OS AI agent (needs ANTHROPIC_API_KEY)
 //   POST /api/rpc     → read-only Elysium JSON-RPC for the browser
 //   GET  /api/launch/options → fee-per-trade tiers and anti-snipe choices for HYPE launches
 //   POST /api/launch/prepare → Montra launch transaction for the visitor's own browser wallet
@@ -41,7 +41,7 @@ const { handleTrade } = await import('./lib/trade.js');
 const PORT = Number(process.env.PORT) || 3000;
 const PUBLIC = path.join(ROOT, 'public');
 const TRUST_PROXY = process.env.TRUST_PROXY === '1';
-const ALLOWED_ORIGIN = process.env.ALLOWED_ORIGIN || ''; // e.g. https://www.askinkbot.app if the page is hosted elsewhere
+const ALLOWED_ORIGIN = process.env.ALLOWED_ORIGIN || ''; // e.g. https://nyxos-x5pv.vercel.app if the page is hosted elsewhere
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml',
   '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.ico': 'image/x-icon', '.json': 'application/json', '.txt': 'text/plain', '.xml': 'application/xml', '.webmanifest': 'application/manifest+json' };
 
@@ -111,5 +111,5 @@ http.createServer(async (req, res) => {
     if (!res.headersSent) { res.writeHead(500, { 'Content-Type': 'application/json' }); res.end('{"error":"server_error"}'); }
   }
 }).listen(PORT, () => {
-  console.log(`Inkbot running at http://localhost:${PORT}`);
+  console.log(`NYX OS running at http://localhost:${PORT}`);
 });

@@ -1,8 +1,8 @@
 {
-  "name": "hyperpad-bot",
+  "name": "nyxos-bot",
   "private": true,
   "type": "module",
-  "description": "Inkbot AI agent on X: ask about Elysium tokens in plain language or launch a Montra token from your Inkbot wallet",
+  "description": "NYX OS AI agent on X: ask about Elysium tokens in plain language or launch a Montra token from your NYX OS wallet",
   "scripts": {
     "start": "node index.js"
   },

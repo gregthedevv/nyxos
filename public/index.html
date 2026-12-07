@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>NYX OS — AI Agent Operating System</title>
 <meta name="description" content="NYX OS is an AI agent operating system on Elysium. Explore tokens, track trends and launch on Montra with your AI agent.">
-<link rel="canonical" href="https://www.askinkbot.app/">
+<link rel="canonical" href="https://nyxos-x5pv.vercel.app/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="NYX OS">
-<meta property="og:url" content="https://www.askinkbot.app/">
+<meta property="og:url" content="https://nyxos-x5pv.vercel.app/">
 <meta property="og:title" content="NYX OS — Your Intelligence. Beyond Limits.">
 <meta property="og:description" content="Tag @askinkbot on X to check tokens, see what's trending or launch a token on Montra (Elysium). Radar and agent chat.">
-<meta property="og:image" content="https://www.askinkbot.app/og.png">
+<meta property="og:image" content="https://nyxos-x5pv.vercel.app/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="NYX OS — Your Intelligence. Beyond Limits.">
@@ -19,7 +19,7 @@
 <meta name="twitter:site" content="@askinkbot">
 <meta name="twitter:title" content="NYX OS — Your Intelligence. Beyond Limits.">
 <meta name="twitter:description" content="Tag @askinkbot on X to check tokens, see what's trending or launch a token on Montra (Elysium). Radar and agent chat.">
-<meta name="twitter:image" content="https://www.askinkbot.app/og.png">
+<meta name="twitter:image" content="https://nyxos-x5pv.vercel.app/og.jpg">
 <!-- Your X bot handle (without @). Every @handle on the site and the X profile links follow this one line. -->
 <meta name="inkbot-bot" content="askinkbot">
 <meta name="theme-color" content="#11142e">
@@ -28,8 +28,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="NYX OS">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='20.0' cy='20.0' r='13.00' fill='%23f1f1ef'/%3E%3Ccircle cx='50.0' cy='20.0' r='11.00' fill='%23f1f1ef'/%3E%3Ccircle cx='80.0' cy='20.0' r='9.00' fill='%23f1f1ef'/%3E%3Ccircle cx='20.0' cy='50.0' r='11.00' fill='%23f1f1ef'/%3E%3Ccircle cx='50.0' cy='50.0' r='9.00' fill='%23f1f1ef'/%3E%3Ccircle cx='80.0' cy='50.0' r='7.00' fill='%23f1f1ef'/%3E%3Ccircle cx='20.0' cy='80.0' r='9.00' fill='%23f1f1ef'/%3E%3Ccircle cx='50.0' cy='80.0' r='7.00' fill='%23f1f1ef'/%3E%3Ccircle cx='80.0' cy='80.0' r='5.00' fill='%23f1f1ef'/%3E%3C/svg%3E">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@200;300;400;500&family=IBM+Plex+Mono:wght@300;400&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
@@ -952,6 +952,7 @@ body{background:#05091f}
  .nyx-hero-actions{bottom:calc(46px + clamp(22px,4vw,56px))}
  .nyx-live{bottom:calc(46px + clamp(28px,4.6vw,62px))}
 }
+#markets{padding-top:clamp(40px,7vh,84px)}
 .tok-head{margin-bottom:14px}
 .tok-head .tok-tabs{order:1}
 .tok-head .tok-search{order:2;flex:1 1 240px;min-width:0;max-width:420px;margin-left:auto}
@@ -991,10 +992,6 @@ body{background:#05091f}
   <button type="button" role="menuitem" data-sign="wallet">
     <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" d="M3.5 7.5h15a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2zM3.5 7.5l12-3v3"/><circle cx="16.5" cy="13.5" r="1.3" fill="currentColor"/></svg>
     <span>Connect wallet</span>
-  </button>
-  <button type="button" role="menuitem" data-sign="email">
-    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M3 6.5h18v11H3zM3.5 7l8.5 6.5L20.5 7"/></svg>
-    <span>Email</span>
   </button>
 </div>
 
@@ -1069,7 +1066,7 @@ body{background:#05091f}
   <div class="view" data-view="home">
     <section class="hero" id="home" data-section>
       <div class="nyx-hero-art">
-        <img src="/nyx-hero.png" alt="NYX OS — futuristic AI agent with neon magenta and cyan energy" fetchpriority="high">
+        <img src="/nyx-hero.webp" alt="NYX OS — futuristic AI agent with neon magenta and cyan energy" fetchpriority="high">
         <div class="nyx-hero-actions">
           <a class="cta cta-blue" href="#bot"><span>Meet your agent</span><i></i></a>
           <a class="cta" href="#launch"><span>Launch on Elysium</span><i></i></a>
@@ -1300,7 +1297,7 @@ body{background:#05091f}
           </div>
           <div class="tfield"><label for="lImg">Token image <em>(required · PNG, JPG, WEBP or GIF · max 5 MB)</em></label>
             <div class="limg"><span class="limg-prev" id="lImgPrev" aria-hidden="true"></span><label class="lfile"><input id="lImg" name="image" type="file" accept="image/png,image/jpeg,image/webp,image/gif" required><span id="lImgName">Choose image</span></label></div></div>
-          <p class="tnote" style="text-align:left;margin:-2px 8px 4px">Pick the tax (Montra’s fee per trade) above. Montra’s launch fee and gas are paid in HYPE from your wallet; trading fees go to holders, the creator and Montra.</p>
+          <p class="tnote" style="text-align:left;margin:-2px 8px 4px">Pick the tax (Montra’s fee per trade) below. Montra’s launch fee and gas are paid in HYPE from your wallet; trading fees go to holders, the creator and Montra.</p>
           <div class="tfield"><label for="lDesc">Description <em>(optional)</em></label><textarea id="lDesc" name="description" rows="3" maxlength="500" placeholder="What is this token about?"></textarea></div>
           <div class="lrow">
             <div class="tfield"><label for="lX">X / Twitter <em>(optional)</em></label><input id="lX" name="x" placeholder="https://x.com/…" inputmode="url"></div>
@@ -1322,7 +1319,7 @@ body{background:#05091f}
           <div class="sw-src swap-mode" id="lSrc" role="group" aria-label="Launch from" hidden><button type="button" data-src="browser" aria-pressed="true">Browser wallet</button><button type="button" data-src="agent" aria-pressed="false">Agent wallet</button></div>
           <button type="submit" class="tcta tcta-live" id="lSubmit">Connect to launch</button>
           <ol class="lsteps" id="lSteps" hidden></ol>
-          <p class="tnote">Launching costs a small amount of HYPE (Montra launch fee + gas) from your agent wallet. Double-check name and symbol — they cannot be changed later.</p>
+          <p class="tnote">Launching costs a small amount of HYPE (Montra launch fee + gas) from the wallet you launch with. Double-check name and symbol — they cannot be changed later.</p>
         </form>
       </div>
     </section>
@@ -1479,7 +1476,7 @@ body{background:#05091f}
         <h3 class="reveal d1">From launch to open trading.</h3>
         <ol class="steps">
           <li class="reveal"><span>01</span><div><h4>Launch</h4><p>The token, its pool and the launch liquidity are created by Montra’s factory in one transaction — all of it or none of it. The whole supply starts in the pool: there is no team allocation and no bonding curve.</p></div></li>
-          <li class="reveal d1"><span>02</span><div><h4>Bonding curve</h4><p>Early buyers buy from the curve, and the price rises as more is bought. Right after launch an anti-sniping fee applies to the first buys.</p></div></li>
+          <li class="reveal d1"><span>02</span><div><h4>First trades</h4><p>Anyone can buy from the pool straight away, and the price rises as more is bought. With anti-snipe on, the first buys after launch pay a higher fee that falls back to the normal tax.</p></div></li>
           <li class="reveal d2"><span>03</span><div><h4>Growing</h4><p>Launch liquidity is locked for good, and anyone may add more. Once a token has grown far past its opening price, Montra moves part of the fee to liquidity.</p></div></li>
           <li class="reveal d3"><span>04</span><div><h4>Open trading</h4><p>From the first block the token trades in its Uniswap v4 pool — on Montra, through any Uniswap v4 router, and in NYX OS’s Radar and charts.</p></div></li>
         </ol>
@@ -1601,7 +1598,7 @@ body{background:#05091f}
         <ul class="ilist reveal d2">
           <li>New tokens are extremely risky and can lose all value within minutes. Only use money you can afford to lose.</li>
           <li>Anyone can create a token with any name or logo. Always check the contract address, not the ticker.</li>
-          <li>Bonding-curve and very new pools can move a lot on small trades, and early buys pay an anti-sniping fee.</li>
+          <li>Very new pools can move a lot on small trades, and early buys can pay an anti-snipe fee.</li>
           <li>Market data can lag the chain by a few seconds to a minute.</li>
           <li>AI answers can be wrong or incomplete. Check important numbers on the token page or the explorer.</li>
           <li>Your agent wallet is a hot wallet managed by a server — do not store savings there.</li>
@@ -1616,7 +1613,6 @@ body{background:#05091f}
         <dl class="gloss reveal d2">
           <div><dt>Elysium</dt><dd>Kinetiq’s Layer 2 for Hyperliquid (Arbitrum Orbit, settling to HyperEVM) with fast blocks and HYPE as gas. NYX OS works on Elysium.</dd></div>
           <div><dt>Montra</dt><dd>The token launchpad on Elysium that NYX OS uses: every token trades in its own Uniswap v4 pool from its first block, with no bonding curve and no migration.</dd></div>
-          <div><dt>Bonding curve</dt><dd>A contract that sells a new token at a price that rises as more is bought, before it has a normal pool.</dd></div>
           <div><dt>Builder code</dt><dd>A short code added to a launch transaction so Montra knows which app brought the launch. NYX OS’s launches carry NYX OS’s code.</dd></div>
           <div><dt>CA (contract address)</dt><dd>The unique 0x… address of a token. The only reliable way to identify it.</dd></div>
           <div><dt>Ticker</dt><dd>The short symbol of a token, like $MCAT. Not unique — many tokens can share one.</dd></div>
@@ -1741,11 +1737,10 @@ body{background:#05091f}
         <div class="fee-table reveal" role="table" aria-label="Network">
           <div class="fee-row fee-head" role="row"><span role="columnheader">Setting</span><span role="columnheader">Value</span><span role="columnheader">Notes</span></div>
           <div class="fee-row" role="row"><span role="cell">Chain ID</span><b role="cell">99901</b><span role="cell">Hex <code>0x1863d</code></span></div>
-          <div class="fee-row" role="row"><span role="cell">Type</span><b role="cell">Arbitrum Orbit L2</b><span role="cell">Settles to Ethereum</span></div>
+          <div class="fee-row" role="row"><span role="cell">Type</span><b role="cell">Arbitrum Orbit L2</b><span role="cell">Settles to HyperEVM</span></div>
           <div class="fee-row" role="row"><span role="cell">Gas token</span><b role="cell">HYPE</b><span role="cell">Native, 18 decimals</span></div>
           <div class="fee-row" role="row"><span role="cell">Explorer</span><b role="cell">elysium.kinetiq.xyz/explorer</b><span role="cell">Links on token pages and receipts</span></div>
           <div class="fee-row" role="row"><span role="cell">RPC</span><b role="cell">rpc.montramarkets.xyz</b><span role="cell">Montra’s RPC, added to browser wallets</span></div>
-          <div class="fee-row" role="row"><span role="cell">Explorer</span><b role="cell">elysium.kinetiq.xyz/explorer</b><span role="cell">Addresses and transactions</span></div>
         </div>
         <p class="body reveal d2" style="max-width:760px">Browser wallets are switched to Elysium automatically (and the network is added if missing) before any transaction. The site reads balances and receipts through its own read-only RPC proxy, so it keeps working when the public RPC is busy.</p>
       </div>
@@ -1826,7 +1821,7 @@ body{background:#05091f}
         <div class="docs">
           <article class="reveal"><h4>Token lists</h4><p><code>/api/launches</code>: New, Trending, Top, Gainers and Most traded from Montra’s public API, cached 15–30 seconds.</p></article>
           <article class="reveal d1"><h4>Token pages</h4><p>Token card from Montra’s API: logo, price, market cap, volume, holders and creator; candles for the chart (cached 30 seconds).</p></article>
-          <article class="reveal"><h4>Radar</h4><p><code>/api/base</code>: trending, volume, most traded, new pools, search, token stats and price charts (OHLCV 1H–1Y). Gainers and losers are ranked among the 60 most-traded pools with at least $25K liquidity.</p></article>
+          <article class="reveal"><h4>Radar</h4><p><code>/api/base</code>: trending, volume, most traded, new pools, search, token stats and price charts (OHLCV 1H–1Y). Gainers and losers are ranked among the 100 most-traded Montra tokens.</p></article>
           <article class="reveal d1"><h4>Prices</h4><p>HYPE price for USD values from CoinGecko, cached 5 minutes. Major coins for the AI from CoinGecko, cached 1 minute.</p></article>
         </div>
       </div>
@@ -2501,7 +2496,7 @@ const Scroll = (() => {
     const sT = interp(y);
     sS += (sT - sS) * (REDUCED ? 1 : Math.min(1, .075*ds)); if (Math.abs(sT - sS) < 1e-4) sS = sT;
     dim = clamp((y - K[1][0]) / (vh*.8), 0, .6);
-    if (y !== lastHero && y < vh*1.4){ heroInner.style.transform = `translate3d(0,${(y*.28).toFixed(1)}px,0)`; heroInner.style.opacity = (1 - clamp(y/(vh*.65), 0, 1)).toFixed(3); lastHero = y; }
+    if (heroInner && y !== lastHero && y < vh*1.4){ heroInner.style.transform = `translate3d(0,${(y*.28).toFixed(1)}px,0)`; heroInner.style.opacity = (1 - clamp(y/(vh*.65), 0, 1)).toFixed(3); lastHero = y; }
     const d = y - lastY; if (d) NavFX.onScroll(y, d); lastY = y;
   }
   return { measure, update, force(v){ forced = v; lastY = scrollY; }, get s(){ return sS; }, get dim(){ return dim; } };
@@ -2712,7 +2707,7 @@ const Wallet = (() => {
   function step(n, text){ title.textContent = 'Connect a wallet'; body.innerHTML = `<div class="w-steps"><span class="eyebrow">Step ${n} of 2</span><p class="body" style="max-width:none">${text}</p></div>`; sheet.hidden = false; }
   async function verify(p, a){
     const nonce = [...crypto.getRandomValues(new Uint8Array(8))].map(b => b.toString(16).padStart(2, '0')).join('');
-    const msg = `Welcome to NYX OS!\n\nSign this message to verify you own this wallet.\n\nThis request will not trigger a blockchain transaction or cost any gas.\n\nWallet: ${a}\nChain ID: 4663\nNonce: ${nonce}\nIssued: ${new Date().toISOString()}\nURI: ${location.origin}`;
+    const msg = `Welcome to NYX OS!\n\nSign this message to verify you own this wallet.\n\nThis request will not trigger a blockchain transaction or cost any gas.\n\nWallet: ${a}\nChain ID: 99901\nNonce: ${nonce}\nIssued: ${new Date().toISOString()}\nURI: ${location.origin}`;
     step(2, 'Sign the message in your wallet to verify you own this address. It is free: no transaction and no gas.');
     const sig = await p.request({ method: 'personal_sign', params: [utf8Hex(msg), a] });
     const r = await Api.post('/api/wallet/verify', { address: a, message: msg, signature: sig }, 20000).catch(() => ({ ok: false, data: {} }));
@@ -2915,7 +2910,7 @@ const XAuth = (() => {
 const Tokens = (() => {
   const grid = $('#tokGrid'), more = $('#tokMore'), hint = $('#tokHint'), tabs = $$('#tokTabs [role=tab]'), form = $('#tokSearch'), q = $('#tokQ');
   const HINTS = { new: 'Newest launches on Montra · updates every few seconds. Very high risk.', top: 'Montra tokens with the largest market cap.',
-    trending: '', gainers: 'Biggest 24h price increase among the most-traded pools (min. $25K liquidity).', active: 'Most transactions in the last 24 hours.', search: 'Search results.' };
+    trending: '', gainers: 'Biggest 24h price increase among the 100 most-traded Montra tokens.', active: 'Most transactions in the last 24 hours.', search: 'Search results.' };
   const cache = new Map(); const known = new Map();
   let list = 'trending', cursor = null, offset = 0, loading = false, query = '';
   const img = (t, cl) => { const u = safeUrl(t.image); return `<span class="${cl}">${u ? `<img src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.textContent=this.dataset.s" data-s="${esc((t.symbol || '?').slice(0, 4))}">` : esc((t.symbol || '?').slice(0, 4))}</span>`; };
@@ -3529,6 +3524,8 @@ const listeners = [];
 const add = (el, ev, fn, opt = { passive: true }) => { el.addEventListener(ev, fn, opt); listeners.push([el, ev, fn, opt]); };
 let raf = 0, running = false, last = 0, t = 0, intro = 0, perfT = 0, perfFrames = 0, perfAcc = 0, downgrades = 0;
 
+// the particle scene is hidden by the NYX theme: skip its physics and drawing while it is not shown
+const SCENE_ON = getComputedStyle($('#sceneWrap')).display !== 'none';
 function frame(now){
   raf = requestAnimationFrame(frame);
   const dt = Math.min(50, now - last); last = now; const ds = dt/16.667; t += dt/1000;
@@ -3536,8 +3533,7 @@ function frame(now){
   const kRamp = REDUCED ? 1 : .22 + .78*sstep(0, 2.4, t);
   Scroll.update(ds); updatePointer(t, ds);
   Energy.v += (Energy.target - Energy.v)*Math.min(1, .05*ds);
-  Engine.step(t, ds, Scroll.s, Pointer, Cam, kRamp, Energy.v);
-  Engine.render(intro * (1 - .74*Scroll.dim));
+  if (SCENE_ON){ Engine.step(t, ds, Scroll.s, Pointer, Cam, kRamp, Energy.v); Engine.render(intro * (1 - .74*Scroll.dim)); }
   NavFX.draw(now); UI.update();
   // adaptive quality: shed particles if the device struggles
   if (t > 2 && downgrades < 3){ perfFrames++; perfAcc += dt;

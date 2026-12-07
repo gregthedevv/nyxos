@@ -27,7 +27,7 @@ async function mt(path, ttl = 30_000) {
   if (hit && Date.now() - hit.at < ttl) return hit.data;
   if (pending.has(path)) return pending.get(path);
   const p = (async () => {
-    const r = await fetch(API + path, { headers: { accept: 'application/json', 'user-agent': 'Inkbot-agent' }, signal: AbortSignal.timeout(10_000) });
+    const r = await fetch(API + path, { headers: { accept: 'application/json', 'user-agent': 'NYX OS-agent' }, signal: AbortSignal.timeout(10_000) });
     if (!r.ok) throw new Error(`Montra ${r.status}`);
     const data = await r.json();
     cache.set(path, { at: Date.now(), data });

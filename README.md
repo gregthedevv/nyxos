@@ -1,28 +1,28 @@
-# Inkbot — an AI agent on Elysium
+# NYX OS — an AI agent on Elysium
 
-Inkbot is an AI agent for **Elysium** (Kinetiq's Layer 2 for Hyperliquid, chain ID 99901, gas paid in HYPE). People tag
+NYX OS is an AI agent for **Elysium** (Kinetiq's Layer 2 for Hyperliquid, chain ID 99901, gas paid in HYPE). People tag
 **@askinkbot** on X in plain language to look up tokens, see what is trending, check their wallet or launch a token on
 **Montra**, the Elysium launchpad. Every launch is a normal Montra launch: it shows on montramarkets.xyz straight away
 and trades in its own Uniswap v4 pool from the first block. The website adds live token lists, **Radar** (every Montra
 token, with charts), token pages that link to Montra for trading, a Launch page and an "Ask the agent" chat.
 
-Black-and-white design with a halftone (ink dot) logo. Market data (token logos, charts, price changes) is in colour.
+Neon design (pink, violet and cyan on deep night blue) with a four-point star logo.
 
 Pages (☰ menu): **Home · Tokens · Launch · Agent on X · Trade · Radar · What it does · Introduction · How it works ·
 Fees · FAQ · Docs**, plus a page per token (`#token-0x…`).
 
 ```
-inkbot/
-├── public/               ← the website: index.html (app), terms.html, privacy.html, og.png, icons
+nyxos/
+├── public/               ← the website: index.html (app), terms.html, privacy.html, og.jpg, icons, nyx-hero.webp
 ├── api/                  ← Vercel serverless functions
 │   ├── launches.js       ← GET  /api/launches       token lists (new, trending, top, gainers, most traded, search) + one token
 │   ├── base.js           ← GET  /api/base           Radar: every Montra token (trending, volume, gainers, new, search, token, chart)
 │   ├── markets.js        ← GET  /api/markets        HYPE and major coin prices (CoinGecko)
 │   ├── rpc.js            ← POST /api/rpc            read-only Elysium RPC for the browser
-│   ├── launch/prepare.js ← POST /api/launch/prepare build + simulate a Montra launch for a browser wallet
+│   ├── launch/[action].js ← /api/launch/options and /api/launch/prepare (browser-wallet launches), one function
 │   ├── agent.js          ← POST /api/agent          "Ask the agent" chat (Claude)
 │   ├── wallet/verify.js  ← POST /api/wallet/verify  Connect wallet, step 2: checks the ownership signature
-│   └── x/                ← Sign in with X, account, withdraw and launch from the agent wallet
+│   └── x/[action].js     ← every /api/x/* route in one function (Vercel Hobby allows 12 functions)
 ├── lib/                  ← shared server logic: chain.js (Elysium settings), montra.js (launches), base.js (Montra market data)
 ├── bot/                  ← the X bot (runs separately on Railway)
 ├── server.js             ← run everything locally with `npm start`
@@ -35,13 +35,13 @@ inkbot/
 
 | Where | Variable | What it is | Needed for |
 | --- | --- | --- | --- |
-| Vercel + Railway | `MONTRA_BUILDER_CODE` | Your Montra builder code (register at montramarkets.xyz/builders) | Montra credits Inkbot launches to you (recommended) |
+| Vercel + Railway | `MONTRA_BUILDER_CODE` | Your Montra builder code (register at montramarkets.xyz/builders) | Montra credits NYX OS launches to you (recommended) |
 | Vercel + Railway | `ELYSIUM_RPC_URL` | An Elysium RPC from a provider (Alchemy, Chainstack…) | Reads and withdrawals (Montra's RPC only sends Montra transactions) |
-| Vercel | `X_CLIENT_ID`, `X_CLIENT_SECRET` | OAuth 2.0 keys of the **Inkbot Web** X app | Connect X |
+| Vercel | `X_CLIENT_ID`, `X_CLIENT_SECRET` | OAuth 2.0 keys of the **NYX OS Web** X app | Connect X |
 | Vercel | `SESSION_SECRET` | Any random text, 32+ characters | Connect X sessions |
 | Vercel | `PRIVY_APP_ID`, `PRIVY_APP_SECRET` | Privy app keys | Agent wallets |
 | Vercel | `ANTHROPIC_API_KEY` | Claude API key | "Ask the agent" chat |
-| Railway | `X_API_KEY`, `X_API_SECRET`, `X_ACCESS_TOKEN`, `X_ACCESS_SECRET` | Keys of the **Inkbot Bot** X app (Read and write) | The X bot |
+| Railway | `X_API_KEY`, `X_API_SECRET`, `X_ACCESS_TOKEN`, `X_ACCESS_SECRET` | Keys of the **NYX OS Bot** X app (Read and write) | The X bot |
 | Railway | `PRIVY_APP_ID`, `PRIVY_APP_SECRET` | Same as on Vercel | Launching from X |
 | Railway | `ANTHROPIC_API_KEY` | Same as on Vercel | AI replies on X |
 
@@ -56,14 +56,14 @@ Never put a key in `public/index.html`, in GitHub, or in a committed `.env` file
 Follows Montra's builder docs (montramarkets.xyz/docs/build):
 
 1. The factory address is read from Montra's registry `0xF1E2FA75422F889e565F3142bdbf60B28dce2aa7` (`get("factory")`).
-2. `launchFee()` and the launch rows (`configCount()` / `getConfig(id)`) are read live; Inkbot uses the first enabled
+2. `launchFee()` and the launch rows (`configCount()` / `getConfig(id)`) are read live; NYX OS uses the first enabled
    row quoted in native HYPE (override with `MONTRA_CONFIG_ID`).
 3. The logo and a metadata document (name, symbol, description, links) are uploaded to `api.montramarkets.xyz`
    (`/api/metadata/image`, `/api/metadata`; images up to 2 MB).
 4. `launch(LaunchParams)` (selector `0x579ba2d5`) is built with `value = launchFee`, no first buy, creator fees to the
    launching wallet, and a random salt. `MONTRA_BUILDER_CODE` is appended to the calldata as an ERC-8021 suffix.
 5. The exact transaction is **simulated** first; if Montra would revert, nothing is sent and no gas is spent.
-6. Agent wallet: Privy **signs** the transaction (`eth_signTransaction`) and Inkbot sends it through Montra's RPC
+6. Agent wallet: Privy **signs** the transaction (`eth_signTransaction`) and NYX OS sends it through Montra's RPC
    (`https://rpc.montramarkets.xyz`). Browser wallet: the visitor's wallet signs and sends it
    (`POST /api/launch/prepare`). The token address comes from the factory's `TokenLaunched` log.
 
@@ -73,19 +73,19 @@ the tiers Montra has open. On X: `tax 3`, `antisnipe on`. The fee is split betwe
 (once grown) and Montra.
 
 ### Builder programme (revenue)
-With `MONTRA_BUILDER_CODE` set, Montra pays a share of its protocol fee on trades in tokens launched through Inkbot
-(25% for 90 days per token, paid weekly in HYPE, per Montra's builder page). Inkbot adds no fee of its own.
+With `MONTRA_BUILDER_CODE` set, Montra pays a share of its protocol fee on trades in tokens launched through NYX OS
+(25% for 90 days per token, paid weekly in HYPE, per Montra's builder page). NYX OS adds no fee of its own.
 
 ### Trading
-There is no swap box any more. Token pages and the Trade page link to Montra (`montramarkets.xyz/token/<address>` and
-`/swap`), where people trade from their own wallet.
+Token pages and the Trade page have a Buy / Sell box. Quotes and trades go through Montra's LaunchRouter
+(`GET /api/trade` for the pool key), from the visitor's browser wallet or from the agent wallet (`POST /api/x/swap`).
 
 ---
 
 ## X bot
 
 - `@askinkbot deploy Token Name ticker $TICKER` (attach an image for the logo) — launches on Montra from the author's
-  agent wallet and replies with the CA, the Montra link and the Inkbot token page.
+  agent wallet and replies with the CA, the Montra link and the NYX OS token page.
 - Requires Connect X on the website and enough HYPE on Elysium in the agent wallet (`MIN_HYPE`, default 0.005).
 - `prebuy 0.1` buys the token with 0.1 HYPE inside the launch transaction (Montra's `firstBuyAmount`, sent as
   part of `value`), so the creator buys at the opening price before anyone else. Max `MAX_PREBUY` (default 100 HYPE).
@@ -124,7 +124,7 @@ The bot runs separately: `cd bot`, create `bot/.env` from `bot/.env.example`, `n
 | `AI_COOLDOWN_SECONDS` / `AI_DAILY_LIMIT_PER_USER` / `AI_MAX_PER_HOUR` | `20` / `30` / `300` | Railway | AI reply limits |
 | `COOLDOWN_MINUTES` | `10` | Railway | Minutes between launches per account |
 | `REPLY_MAX_CHARS` | `280` | Railway | Reply length; raise it if the bot account has X Premium |
-| `SITE_URL` | `https://www.askinkbot.app` | Railway | Website link in launch replies (`/#token-<CA>`) |
+| `SITE_URL` | `https://nyxos-x5pv.vercel.app` | Railway | Website link in launch replies (`/#token-<CA>`) |
 | `STATE_FILE` | `./state.json` | Railway | Where the bot stores the last handled mention |
 
 ---
@@ -140,5 +140,5 @@ The bot runs separately: `cd bot`, create `bot/.env` from `bot/.env.example`, `n
 - Terms (`/terms`) and Privacy (`/privacy`) are linked in the footer; have them reviewed for your country.
 
 ## Legal
-Inkbot is an independent interface and is not affiliated with Montra, Kinetiq or Anthropic. New tokens are extremely
+NYX OS is an independent interface and is not affiliated with Montra, Kinetiq or Anthropic. New tokens are extremely
 risky and can lose all value. Nothing here is financial advice.

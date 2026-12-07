@@ -1,4 +1,4 @@
-// Inkbot X bot — runs 24/7 (Railway / Render).
+// NYX OS X bot — runs 24/7 (Railway / Render).
 // AI agent: with ANTHROPIC_API_KEY set, any mention in plain language is handled by Claude (prices, trending,
 // wallet balance, how-to, and launching a token when clearly asked). Without the key it works as before.
 // Classic command (always works, no AI needed):
@@ -6,7 +6,7 @@
 //   tax = Montra's fee per trade (1, 2, 3, 5 or 10%, default 1%)   (e.g. @askinkbot deploy MoonCat ticker $MCAT)   (attach an image to use it as the logo)
 //   fee to 0xA → all creator fees to 0xA · fee to holders → the token pays its holders
 //   fee to 0xA 70, 0xB 30 → split (2–4 slots, percentages add up to 100; "holders" can be one slot)
-// The token is launched on Montra (Elysium) from the author's own Inkbot wallet (created when they connect X
+// The token is launched on Montra (Elysium) from the author's own NYX OS wallet (created when they connect X
 // on the website), so the author pays the launch fee + gas, is the token creator, and the launch shows on Montra.
 import fs from 'node:fs';
 import http from 'node:http';
@@ -24,7 +24,7 @@ if (missing.length) { console.error('Missing environment variables:', missing.jo
 const POLL = Math.max(20, Number(process.env.POLL_SECONDS) || 60) * 1000;
 const MIN_HYPE = Number(process.env.MIN_HYPE || '0.005');          // HYPE the author's wallet must hold (launch fee + gas)
 const COOLDOWN = (Number(process.env.COOLDOWN_MINUTES) || 10) * 60_000; // one launch per author per N minutes
-const SITE_URL = (process.env.SITE_URL || 'https://www.askinkbot.app').replace(/\/$/, ''); // link in launch replies
+const SITE_URL = (process.env.SITE_URL || 'https://nyxos-x5pv.vercel.app').replace(/\/$/, ''); // link in launch replies
 const STATE = process.env.STATE_FILE || './state.json';
 // AI usage limits (cost control): per author and global
 const AI_COOLDOWN = (Number(process.env.AI_COOLDOWN_SECONDS) || 20) * 1000;
@@ -83,9 +83,9 @@ const short = a => a.slice(0, 6) + '…' + a.slice(-4);
 // If that happens, reply again without the address (the token page is findable on the website).
 const noAddr = text => text
   .replace(/(https?:\/\/\S*?)\/?#token-0x[0-9a-fA-F]{40}/g, '$1') // keep the site link, drop the address from it
-  .replace(/CA: 0x[0-9a-fA-F]{40}/g, 'Find it on Inkbot (link in bio) by searching the ticker')
-  .replace(/Deposit to: 0x[0-9a-fA-F]{40}/g, 'Your deposit address is under your @username on Inkbot (link in bio)')
-  .replace(/0x[0-9a-fA-F]{40}/g, '(see Inkbot, link in bio)');
+  .replace(/CA: 0x[0-9a-fA-F]{40}/g, 'Find it on NYX OS (link in bio) by searching the ticker')
+  .replace(/Deposit to: 0x[0-9a-fA-F]{40}/g, 'Your deposit address is under your @username on NYX OS (link in bio)')
+  .replace(/0x[0-9a-fA-F]{40}/g, '(see NYX OS, link in bio)');
 // X sometimes refuses a reply (crypto addresses, too many links, spam filter). Try simpler versions before giving up,
 // so the author always hears back: full text → without extra links → without addresses → a short plain line.
 const plain = text => noAddr(text).replace(/https?:\/\/\S+/g, '').replace(/\b[\w-]+\.(?:xyz|app|com)\/\S*/g, '').replace(/\n{3,}/g, '\n\n').trim();
@@ -108,22 +108,22 @@ async function deploy(tw, botName, media, cmd){
   if (Date.now() - prev < COOLDOWN){ await say(tw.id, `One launch every ${COOLDOWN/60000} minutes per account. Please try again a little later.`); return 'cooldown'; }
 
   const wallet = await getWallet(author);
-  if (!wallet){ await say(tw.id, `You don't have an Inkbot wallet yet. Connect your X account on the Inkbot website (link in our bio) and your wallet is created instantly.`); return 'no_wallet'; }
+  if (!wallet){ await say(tw.id, `You don't have an NYX OS wallet yet. Connect your X account on the NYX OS website (link in our bio) and your wallet is created instantly.`); return 'no_wallet'; }
   const bal = await publicClient.getBalance({ address: wallet.address });
   const need = BigInt(Math.round(MIN_HYPE * 1e6)) * 10n ** 12n + (cmd.prebuy || 0n);
-  if (bal < need){ await say(tw.id, `Your Inkbot wallet needs at least ${fromWei(need)} HYPE on ${CHAIN_NAME} for the launch fee and gas${cmd.prebuy ? ` plus your ${fromWei(cmd.prebuy)} HYPE prebuy` : ''}.\nDeposit to: ${wallet.address}`); return 'low_balance'; }
+  if (bal < need){ await say(tw.id, `Your NYX OS wallet needs at least ${fromWei(need)} HYPE on ${CHAIN_NAME} for the launch fee and gas${cmd.prebuy ? ` plus your ${fromWei(cmd.prebuy)} HYPE prebuy` : ''}.\nDeposit to: ${wallet.address}`); return 'low_balance'; }
 
   const photo = (tw.attachments?.media_keys || []).map(k => media.get(k)).find(m => m && m.type === 'photo' && m.url);
   lastLaunch.set(author, Date.now());
   console.log(`[launch] ${cmd.name} ($${cmd.symbol}) for ${author} from ${wallet.address}`);
   try {
     const res = await launchOnMontra({ wallet, send: tx => sendTx(wallet.id, tx, wallet.address), name: cmd.name, symbol: cmd.symbol,
-      logo: photo ? photo.url : '', description: 'Launched on X via Inkbot', feeTo: cmd.feeTo || [], prebuy: cmd.prebuy || 0n, feePct: cmd.feePct ?? null, antiSnipe: cmd.antiSnipe ?? null });
+      logo: photo ? photo.url : '', description: 'Launched on X via NYX OS', feeTo: cmd.feeTo || [], prebuy: cmd.prebuy || 0n, feePct: cmd.feePct ?? null, antiSnipe: cmd.antiSnipe ?? null });
     const ca = res?.address;
     console.log(`[launch] ok ${cmd.symbol} ${ca} tx ${res.txHash}`);
     const fees = (cmd.feeTo?.length ? `\nFees to: ${feeText(cmd.feeTo)}` : '') + (cmd.prebuy ? `\nPrebuy: ${fromWei(cmd.prebuy)} HYPE` : '') + (cmd.feePct ? `\nTax: ${cmd.feePct}%` : '');
     await say(tw.id, ca ? `$${cmd.symbol} is live on ${CHAIN_NAME}\n\nCA: ${ca}${fees}\n\n${SITE_URL}/#token-${ca}`
-                        : `$${cmd.symbol} was submitted to ${CHAIN_NAME}. Check your Inkbot wallet for the contract address.`);
+                        : `$${cmd.symbol} was submitted to ${CHAIN_NAME}. Check your NYX OS wallet for the contract address.`);
     return 'launched';
   } catch (e) {
     lastLaunch.delete(author);
@@ -157,11 +157,11 @@ async function aiReply(tw, botName, media, parent){
     ...marketTools(market),
     {
       name: 'my_wallet',
-      description: "The user's own Inkbot wallet on Elysium: address and HYPE balance. Use when they ask about their wallet, balance, deposit address or whether they can launch.",
+      description: "The user's own NYX OS wallet on Elysium: address and HYPE balance. Use when they ask about their wallet, balance, deposit address or whether they can launch.",
       input_schema: { type: 'object', properties: {} },
       run: async () => {
         const w = await getWallet(author);
-        if (!w) return { has_wallet: false, how: 'Connect X on the Inkbot website to create it.' };
+        if (!w) return { has_wallet: false, how: 'Connect X on the NYX OS website to create it.' };
         const bal = Number(await publicClient.getBalance({ address: w.address })) / 1e18;
         return { has_wallet: true, address: w.address, hype_balance: Number(bal.toFixed(6)), enough_for_launch: bal >= MIN_HYPE, min_hype_for_launch: MIN_HYPE };
       },
@@ -190,7 +190,7 @@ async function aiReply(tw, botName, media, parent){
       },
     },
   ];
-  const system = `You are Inkbot, an AI agent on Elysium that lives on X as @${botName}. You reply to a post that mentioned you.
+  const system = `You are NYX OS, an AI agent on Elysium that lives on X as @${botName}. You reply to a post that mentioned you.
 ${PRODUCT_FACTS}
 ${SAFETY}
 Style: reply in the same language as the user. Plain text, no markdown, no hashtags. Hard limit ${X_LIMIT} characters, so be brief: lead with the answer, at most one emoji. Use tools for any live data. If the request is unclear, ask one short question.`;
@@ -228,7 +228,7 @@ async function handle(tw, botName, media, parent){
 
 async function main(){
   const meRes = await X.me(); const botId = meRes.data.id, botName = meRes.data.username;
-  console.log(`Inkbot bot running as @${botName} (${botId}), polling every ${POLL/1000}s · AI ${aiEnabled() ? 'on' : 'off (set ANTHROPIC_API_KEY)'}`);
+  console.log(`NYX OS bot running as @${botName} (${botId}), polling every ${POLL/1000}s · AI ${aiEnabled() ? 'on' : 'off (set ANTHROPIC_API_KEY)'}`);
   if (!state.sinceId && !state.startTime){ state.startTime = new Date(Date.now() - 60_000).toISOString(); save(); } // never replay old mentions
   for (;;){
     try {
