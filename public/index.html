@@ -944,6 +944,19 @@ body{background:#05091f}
  .nyx-live{display:none}
 }
 
+/* desktop: full-bleed hero image; token search on the same row as the list tabs */
+@media(min-width:701px){
+ .hero{padding:0}
+ .nyx-hero-art{width:100%;max-width:none;border:0;border-radius:0;box-shadow:none}
+ .nyx-hero-art>img{width:100%;height:min(100vh,56.25vw);height:min(100svh,56.25vw);aspect-ratio:auto;object-fit:cover;object-position:center}
+ .nyx-hero-actions{bottom:calc(46px + clamp(22px,4vw,56px))}
+ .nyx-live{bottom:calc(46px + clamp(28px,4.6vw,62px))}
+}
+.tok-bar{margin-bottom:14px}
+.tok-bar .tok-tabs{order:1}
+.tok-bar .tok-search{order:2;flex:0 1 420px;min-width:min(320px,100%)}
+@media(max-width:900px){ .tok-bar .tok-search{order:0;flex:1 1 100%} }
+
 </style>
 </head>
 <body class="intro">
@@ -1067,20 +1080,19 @@ body{background:#05091f}
     </section>
 
     <section class="section veil" id="markets" data-section>
-      <div class="section-head">
-        <div></div>
+      <div class="rd-bar tok-bar">
         <form class="tok-search reveal d2" id="tokSearch" role="search">
           <label class="sr" for="tokQ">Search tokens</label>
           <input id="tokQ" name="q" placeholder="Search name, symbol or 0x address" autocomplete="off" maxlength="100">
           <button type="submit" aria-label="Search"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
         </form>
-      </div>
       <div class="tok-tabs" role="tablist" aria-label="Token lists" id="tokTabs">
         <button type="button" role="tab" data-list="trending" aria-selected="true">Trending</button>
         <button type="button" role="tab" data-list="new" aria-selected="false" tabindex="-1">New</button>
         <button type="button" role="tab" data-list="top" aria-selected="false" tabindex="-1">Top</button>
         <button type="button" role="tab" data-list="gainers" aria-selected="false" tabindex="-1">Gainers</button>
         <button type="button" role="tab" data-list="active" aria-selected="false" tabindex="-1">Most traded</button>
+      </div>
       </div>
       <p class="tok-hint" id="tokHint"></p>
       <div class="tok-grid" id="tokGrid" role="tabpanel" aria-live="polite"></div>
