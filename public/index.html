@@ -2948,7 +2948,7 @@ const Tokens = (() => {
       if (!items.length && reset) grid.innerHTML = `<p class="tok-empty">No tokens found${query ? ` for “${esc(query)}”` : ''}.</p>`;
       grid.insertAdjacentHTML('beforeend', items.map(card).join(''));
       cursor = d.cursor || null; offset += items.length;
-      more.hidden = !(items.length >= 20 || cursor);
+      more.hidden = !(items.length >= 21 || cursor);
     } catch { if (reset) unavailable(grid); }
     loading = false;
   }
@@ -2958,7 +2958,7 @@ const Tokens = (() => {
     try {
       const d = await fetchList('new', null, 0), items = d.tokens || [];
       if (list !== 'new' || !items.length) return;
-      if (offset <= 20){ grid.innerHTML = items.map(card).join(''); cursor = d.cursor || null; offset = items.length; more.hidden = !(items.length >= 20 || cursor); return; }
+      if (offset <= 21){ grid.innerHTML = items.map(card).join(''); cursor = d.cursor || null; offset = items.length; more.hidden = !(items.length >= 21 || cursor); return; }
       const have = new Set($$('.tok-link', grid).map(a => a.getAttribute('href')));
       const fresh = items.filter(t => t.address && !have.has('#token-' + t.address));
       if (fresh.length) grid.insertAdjacentHTML('afterbegin', fresh.map(card).join(''));
