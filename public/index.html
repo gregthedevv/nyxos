@@ -965,6 +965,27 @@ body{background:#05091f}
 /* "Ask the agent" button: the agent's portrait in place of the grey orb */
 .ai-fab .ai-orb{width:32px;height:32px;flex:none;background:#0a1030 url(agent-avatar.webp) center/cover no-repeat;box-shadow:0 0 0 1.5px rgba(255,79,216,.75),0 0 14px rgba(69,230,255,.45);animation:none}
 .ai-fab{padding:7px 18px 7px 8px;gap:10px}
+/* agent chat: code blocks with Copy / Run, and the sandbox window that runs them */
+.msg.ai.has-code{max-width:100%;width:100%;white-space:normal}
+.msg.ai.has-code>p{margin:0 0 10px;white-space:pre-wrap}
+.msg.ai.has-code>p:last-child{margin-bottom:0}
+.ai-code{margin:0 0 10px;border:1px solid rgba(123,107,255,.4);border-radius:12px;background:#060a20;overflow:hidden}
+.ai-code-bar{display:flex;align-items:center;gap:8px;padding:6px 8px 6px 12px;border-bottom:1px solid rgba(255,255,255,.08);background:rgba(123,107,255,.1)}
+.ai-code-bar span{flex:1;min-width:0;font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.ai-code-bar button{font-size:12px;line-height:1;padding:7px 11px;border-radius:999px;border:1px solid rgba(255,255,255,.2);color:var(--fg);white-space:nowrap}
+.ai-code-bar button:hover{border-color:rgba(255,255,255,.5)}
+.ai-code-bar button.run{border:0;color:#070b22;font-weight:600;background:linear-gradient(90deg,#ff4fd8,#7b6bff 55%,#45e6ff)}
+.ai-code pre{margin:0;padding:12px;max-height:260px;overflow:auto;font:12px/1.55 var(--mono);color:#dfe6ff;white-space:pre;tab-size:2;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.2) transparent}
+.run-modal{position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:clamp(10px,3vw,32px);background:rgba(3,5,18,.78);backdrop-filter:blur(6px)}
+.run-modal[hidden]{display:none}
+.run-box{display:flex;flex-direction:column;width:min(980px,100%);height:min(720px,100%);border:1px solid rgba(123,107,255,.5);border-radius:18px;overflow:hidden;background:#070b22;box-shadow:0 30px 90px rgba(0,0,0,.6),0 0 40px rgba(123,107,255,.25)}
+.run-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px 10px 18px;border-bottom:1px solid rgba(255,255,255,.1)}
+.run-head .eyebrow{margin:0}
+.run-head div{display:flex;align-items:center;gap:8px}
+.run-head button{font-size:13px;line-height:1;padding:9px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.22);color:var(--fg)}
+.run-head #runClose{width:36px;height:36px;padding:0;font-size:20px}
+#runFrame{flex:1;width:100%;border:0;background:#fff}
+body.run-open{overflow:hidden}
 /* small line under the NYX OS wordmark in the top bar */
 .nyx-logo .nyx-name{display:flex;flex-direction:column;align-items:flex-start;gap:4px;line-height:1}
 .nyx-logo .nyx-name small{font-family:var(--mono);font-size:8.5px;font-weight:400;letter-spacing:.22em;text-transform:uppercase;line-height:1;color:rgba(233,250,255,.62);white-space:nowrap}
@@ -1059,9 +1080,18 @@ body{background:#05091f}
 
 <!-- AI agent chat -->
 <button type="button" class="ai-fab" id="aiFab" aria-controls="aiPanel" aria-expanded="false"><span class="ai-orb" aria-hidden="true"></span>Ask the agent</button>
+<div class="run-modal" id="runModal" role="dialog" aria-modal="true" aria-label="Run code" hidden>
+  <div class="run-box">
+    <header class="run-head">
+      <p class="eyebrow">Sandbox · <span id="runLang">html</span></p>
+      <div><button type="button" id="runAgain">Run again</button><button type="button" id="runClose" aria-label="Close">×</button></div>
+    </header>
+    <iframe id="runFrame" sandbox="allow-scripts" title="Code output" referrerpolicy="no-referrer"></iframe>
+  </div>
+</div>
 <section class="ai-panel" id="aiPanel" role="dialog" aria-label="Chat with the NYX OS agent" aria-hidden="true">
   <header class="ai-head">
-    <div><p class="eyebrow">NYX OS · AI AGENT</p><p class="ai-sub">Ask about any Montra token, what is trending, or how to launch.</p></div>
+    <div><p class="eyebrow">NYX OS · AI AGENT</p><p class="ai-sub">Ask about any Montra token, what is trending, how to launch — or ask for code and run it here.</p></div>
     <button type="button" class="ai-close" id="aiClose" aria-label="Close chat">×</button>
   </header>
   <div class="ai-log" id="aiLog" aria-live="polite"></div>
@@ -1070,6 +1100,7 @@ body{background:#05091f}
     <button type="button">Top gainers today</button>
     <button type="button">Price of MONTRA</button>
     <button type="button">How do I launch a token?</button>
+    <button type="button">Code a HYPE profit calculator</button>
   </div>
   <form class="ai-form" id="aiForm"><label class="sr" for="aiIn">Message</label><input id="aiIn" placeholder="Ask the agent…" maxlength="600" autocomplete="off"><button type="submit" id="aiSend" aria-label="Send">↑</button></form>
 </section>
@@ -3371,10 +3402,48 @@ const AgentChat = (() => {
   const fab = $('#aiFab'), panel = $('#aiPanel'), log = $('#aiLog'), form = $('#aiForm'), input = $('#aiIn'), send = $('#aiSend'), sug = $('#aiSuggest');
   const history = []; let busy = false;
   function msg(cls, text){ const d = document.createElement('div'); d.className = 'msg ' + cls; d.textContent = text; log.append(d); log.scrollTop = log.scrollHeight; return d; }
+  /* ---- code the agent writes: shown as a block with Copy, and Run for html / javascript ----
+     Run puts the code in an <iframe sandbox="allow-scripts"> (no same-origin): it gets its own empty origin,
+     so it cannot read this page, its storage, the session cookie or the wallet. */
+  const runModal = $('#runModal'), runFrame = $('#runFrame'); let lastRun = null;
+  const RUNNABLE = { html: 'html', htm: 'html', svg: 'html', javascript: 'js', js: 'js', mjs: 'js' };
+  const jsDoc = code => `<!doctype html><meta charset="utf-8"><style>body{margin:0;padding:14px 16px;background:#070b22;color:#e9faff;font:13px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}div{white-space:pre-wrap;word-break:break-word}.e{color:#ff7a9c}.d{color:#8a93c8}</style><body><script>
+(function(){var out=function(c,a){var d=document.createElement('div');d.className=c;d.textContent=[].map.call(a,function(v){if(typeof v==='string')return v;if(v instanceof Error)return v.name+': '+v.message;try{return JSON.stringify(v,function(k,x){return typeof x==='bigint'?x+'n':x},2)}catch(e){return String(v)}}).join(' ');document.body.appendChild(d)};
+['log','info','warn','debug','table'].forEach(function(k){console[k]=function(){out('',arguments)}});console.error=function(){out('e',arguments)};
+window.onerror=function(m){out('e',[m]);return true};window.onunhandledrejection=function(e){out('e',['Unhandled: '+(e.reason&&e.reason.message||e.reason)])};
+setTimeout(function(){if(!document.querySelector('div'))out('d',['(no output — use console.log to print a result)'])},900)})();
+<\/script><script type="module">
+${code.replace(/<\/script/gi, '<\\/script')}
+<\/script>`;
+  function run(kind, code, lang){
+    lastRun = [kind, code, lang]; $('#runLang').textContent = lang || kind;
+    runModal.hidden = false; document.body.classList.add('run-open');
+    runFrame.srcdoc = ''; requestAnimationFrame(() => { runFrame.srcdoc = kind === 'js' ? jsDoc(code) : code; });
+  }
+  function closeRun(){ runModal.hidden = true; document.body.classList.remove('run-open'); runFrame.srcdoc = ''; }
+  function codeBlock(el, lang, code){
+    const box = document.createElement('div'), bar = document.createElement('div'), name = document.createElement('span'), copy = document.createElement('button');
+    box.className = 'ai-code'; bar.className = 'ai-code-bar'; name.textContent = lang || 'code'; copy.type = 'button'; copy.textContent = 'Copy';
+    copy.addEventListener('click', async () => { try { await navigator.clipboard.writeText(code); copy.textContent = 'Copied'; } catch { copy.textContent = 'Copy failed'; } setTimeout(() => { copy.textContent = 'Copy'; }, 1600); });
+    bar.append(name, copy);
+    const kind = RUNNABLE[lang] || (!lang && /^\s*<(!doctype|html|svg)[\s>]/i.test(code) ? 'html' : '');
+    if (kind){ const go = document.createElement('button'); go.type = 'button'; go.className = 'run'; go.textContent = 'Run ▶'; go.addEventListener('click', () => run(kind, code, lang || kind)); bar.append(go); }
+    const pre = document.createElement('pre'), c = document.createElement('code'); c.textContent = code; pre.append(c);
+    box.append(bar, pre); el.append(box);
+  }
+  // a reply is plain text with optional fenced code blocks; everything goes in as text nodes, never as HTML
+  function render(el, text){
+    if (!text.includes('```')){ el.textContent = text; return; }
+    el.textContent = ''; el.classList.add('has-code');
+    const say = t => { t = t.replace(/^\s*\n|\s+$/g, ''); if (t){ const p = document.createElement('p'); p.textContent = t; el.append(p); } };
+    const re = /```([\w+#.-]*)[^\n]*\n([\s\S]*?)(?:\n```|```|$)/g; let last = 0, m;
+    while ((m = re.exec(text))){ say(text.slice(last, m.index)); last = re.lastIndex; if (m[2].trim()) codeBlock(el, m[1].toLowerCase(), m[2]); if (m.index === re.lastIndex) re.lastIndex++; }
+    say(text.slice(last));
+  }
   function setOpen(on){
     panel.classList.toggle('open', on); document.body.classList.toggle('ai-open', on);
     panel.setAttribute('aria-hidden', String(!on)); fab.setAttribute('aria-expanded', String(on));
-    if (on){ if (!log.children.length) msg('ai', 'Hi — I am the NYX OS agent. I can look up any Montra token on Elysium, show what is trending or climbing, and explain how to launch with one post on X.'); setTimeout(() => input.focus(), 250); }
+    if (on){ if (!log.children.length) msg('ai', 'Hi — I am the NYX OS agent. I can look up any Montra token on Elysium, show what is trending or climbing, explain how to launch with one post on X, and write code you can run right here.'); setTimeout(() => input.focus(), 250); }
   }
   async function ask(text){
     text = String(text || '').trim(); if (!text || busy) return;
@@ -3384,7 +3453,7 @@ const AgentChat = (() => {
     try {
       const r = await Api.post('/api/agent', { messages: history.slice(-10) }, 60000);
       const reply = r.data?.reply || (r.ok ? '' : 'The agent could not be reached here — on your own site with ANTHROPIC_API_KEY set it answers live.');
-      wait.className = 'msg ai' + (r.ok ? '' : ' err'); wait.textContent = reply || 'Sorry, no answer.';
+      wait.className = 'msg ai' + (r.ok ? '' : ' err'); render(wait, reply || 'Sorry, no answer.');
       if (r.ok){ history.push({ role: 'assistant', content: reply });
         const toks = (r.data.tokens || []).filter(t => isAddr(t.address));
         if (toks.length){ const box = document.createElement('div'); box.className = 'ai-tokens';
@@ -3396,7 +3465,9 @@ const AgentChat = (() => {
   }
   function bind(add){
     add(fab, 'click', () => setOpen(true)); add($('#aiClose'), 'click', () => setOpen(false));
-    add(document, 'keydown', e => { if (e.key === 'Escape' && panel.classList.contains('open')) setOpen(false); });
+    add(document, 'keydown', e => { if (e.key !== 'Escape') return; if (!runModal.hidden) closeRun(); else if (panel.classList.contains('open')) setOpen(false); });
+    add($('#runClose'), 'click', closeRun); add($('#runAgain'), 'click', () => { if (lastRun) run(...lastRun); });
+    add(runModal, 'click', e => { if (e.target === runModal) closeRun(); });
     add(form, 'submit', e => { e.preventDefault(); ask(input.value); }, { passive: false });
     $$('button', sug).forEach(b => add(b, 'click', () => ask(b.textContent)));
     $$('[data-ask-agent]').forEach(b => add(b, 'click', () => setOpen(true)));
