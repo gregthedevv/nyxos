@@ -969,6 +969,7 @@ body{background:#05091f}
 .msg.ai.has-code{max-width:100%;width:100%;white-space:normal}
 .msg.ai.has-code>p{margin:0 0 10px;white-space:pre-wrap}
 .msg.ai.has-code>p:last-child{margin-bottom:0}
+.ai-suggest a{font-size:12.5px;color:var(--cyan);padding:8px 13px;border:1px solid rgba(69,230,255,.4);border-radius:999px}
 .ai-code{margin:0 0 10px;border:1px solid rgba(123,107,255,.4);border-radius:12px;background:#060a20;overflow:hidden}
 .ai-code-bar{display:flex;align-items:center;gap:8px;padding:6px 8px 6px 12px;border-bottom:1px solid rgba(255,255,255,.08);background:rgba(123,107,255,.1)}
 .ai-code-bar span{flex:1;min-width:0;font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
@@ -1042,6 +1043,7 @@ body.run-open{overflow:hidden}
       <a href="#swap"><span>05</span>Trade</a>
       <a href="#radar"><span>06</span>Radar</a>
       <a href="#agent"><span>07</span>What it does</a>
+      <a href="/code"><span>↗</span>Code</a>
     </div>
     <div class="menu-col">
       <p class="eyebrow">Learn</p>
@@ -1101,6 +1103,7 @@ body.run-open{overflow:hidden}
     <button type="button">Price of MONTRA</button>
     <button type="button">How do I launch a token?</button>
     <button type="button">Code a HYPE profit calculator</button>
+    <a href="/code">Node.js server? Open Code ↗</a>
   </div>
   <form class="ai-form" id="aiForm"><label class="sr" for="aiIn">Message</label><input id="aiIn" placeholder="Ask the agent…" maxlength="600" autocomplete="off"><button type="submit" id="aiSend" aria-label="Send">↑</button></form>
 </section>

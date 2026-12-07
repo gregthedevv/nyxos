@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NYX OS Code — build and run Node.js in your browser</title>
+<meta name="description" content="Ask the NYX OS agent for a Node.js server. It writes the files, installs the packages and runs the server in your browser with a live preview.">
+<meta name="theme-color" content="#05091f">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<style>
+/* NYX OS Code: one screen, no page scroll. Chat on the left, workspace (Files / Terminal / Preview) on the right;
+   on phones the four views are tabs. Colours follow the main site: night blue ground, pink–violet–cyan accents. */
+:root{--bg:#05091f;--panel:#0a1030;--line:rgba(255,255,255,.1);--fg:#eef2ff;--dim:#a9b2dc;--mute:#727ba8;--pink:#ff4fd8;--vio:#7b6bff;--cyan:#45e6ff;--bad:#ff7a9c;--ok:#4be3a4;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--grad:linear-gradient(90deg,#ff4fd8,#7b6bff 55%,#45e6ff)}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 var(--sans);display:flex;flex-direction:column;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.top{flex:none;display:flex;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.brand{flex:none;white-space:nowrap;display:flex;align-items:center;gap:9px;color:var(--fg);text-decoration:none;font-weight:600;letter-spacing:.12em;font-size:15px}
+.brand i{font-style:normal;font-weight:300;color:var(--cyan)}
+.brand small{font:400 10px var(--mono);letter-spacing:.2em;color:var(--mute);text-transform:uppercase;margin-left:2px}
+.status{margin-left:auto;display:flex;align-items:center;gap:8px;font:12px var(--mono);color:var(--dim);min-width:0}
+.status span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.status::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--mute)}
+.status[data-kind=busy]::before{background:var(--vio);animation:pulse 1s ease-in-out infinite}
+.status[data-kind=ok]::before{background:var(--ok)}
+.status[data-kind=bad]::before{background:var(--bad)}
+@keyframes pulse{50%{opacity:.3}}
+
+.tabs{flex:none;display:flex;gap:4px;padding:8px 10px 0;border-bottom:1px solid var(--line)}
+.tabs button{padding:9px 13px;font:12px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute);border-bottom:2px solid transparent}
+.tabs button[aria-selected=true]{color:var(--fg);border-color:var(--pink)}
+.tabs button .dot{display:inline-block;width:6px;height:6px;margin-left:6px;border-radius:50%;background:var(--cyan);vertical-align:middle}
+
+.main{flex:1;min-height:0;display:flex}
+.pane{flex:1;min-width:0;min-height:0;display:none;flex-direction:column}
+.pane.on{display:flex}
+@media(min-width:900px){
+  .pane.chat{display:flex;flex:0 0 400px;border-right:1px solid var(--line)}
+  .tabs button[data-tab=chat]{display:none}
+}
+
+/* chat */
+.log{flex:1;min-height:0;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
+.msg{max-width:92%;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14.5px}
+.msg.user{align-self:flex-end;background:#eef2ff;color:#070b22;padding:9px 14px;border-radius:16px 16px 4px 16px}
+.msg.ai{align-self:flex-start;padding-left:13px;border-left:1px solid rgba(255,255,255,.25)}
+.msg.err{color:var(--bad)}
+.msg.wait{color:var(--mute)}
+.wrote{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.wrote button{font:11.5px var(--mono);padding:5px 9px;border:1px solid rgba(123,107,255,.5);border-radius:999px;color:var(--dim)}
+.chips{flex:none;display:flex;gap:8px;padding:0 14px 10px;overflow-x:auto;scrollbar-width:none}
+.chips[hidden]{display:none}
+.chips button{flex:none;font-size:12.5px;color:var(--dim);padding:8px 12px;border:1px solid var(--line);border-radius:999px;white-space:nowrap}
+.ask{flex:none;display:flex;align-items:flex-end;gap:8px;margin:0 12px 12px;padding:6px 6px 6px 14px;border:1px solid rgba(255,255,255,.18);border-radius:22px;background:rgba(255,255,255,.03)}
+.ask textarea{flex:1;min-width:0;max-height:120px;resize:none;background:none;border:0;outline:0;color:var(--fg);font:16px/1.4 var(--sans);padding:8px 0}
+.ask textarea::placeholder{color:var(--mute)}
+.ask button{flex:none;width:38px;height:38px;border-radius:50%;background:var(--grad);color:#070b22;font-size:17px;font-weight:700}
+
+/* files */
+.bar{flex:none;display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.bar .grow{flex:1}
+.btn{flex:none;font-size:12.5px;padding:8px 13px;border-radius:999px;border:1px solid rgba(255,255,255,.2);white-space:nowrap}
+.btn.go{border:0;background:var(--grad);color:#070b22;font-weight:600}
+.files{flex:none;display:flex;gap:6px;padding:8px 10px;overflow-x:auto;border-bottom:1px solid var(--line);scrollbar-width:thin}
+.files button{flex:none;font:12px var(--mono);padding:6px 10px;border-radius:8px;color:var(--dim);border:1px solid transparent}
+.files button[aria-selected=true]{color:var(--fg);background:rgba(123,107,255,.18);border-color:rgba(123,107,255,.5)}
+.empty{margin:auto;padding:24px;max-width:420px;text-align:center;color:var(--mute);font-size:14px}
+#editor{flex:1;min-height:0;width:100%;resize:none;border:0;outline:0;background:#060a20;color:#dfe6ff;font:13px/1.55 var(--mono);padding:14px;tab-size:2;white-space:pre;overflow:auto}
+#term{flex:1;min-height:0;margin:0;overflow:auto;padding:14px;background:#060a20;color:#cfd8ff;font:12.5px/1.55 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.url{flex:1;min-width:0;font:12px var(--mono);color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#preview{flex:1;min-height:0;width:100%;border:0;background:#fff}
+.note{flex:none;margin:0;padding:8px 12px;font-size:12px;color:var(--mute);border-top:1px solid var(--line)}
+.note a{color:var(--dim)}
+@media(max-width:899px){.note{font-size:11px;padding:6px 12px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/" aria-label="Back to NYX OS">
+    <svg viewBox="0 0 100 100" width="24" height="24" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff4fd8"/><stop offset=".5" stop-color="#7b6bff"/><stop offset="1" stop-color="#45e6ff"/></linearGradient></defs><path d="M50 5 60 37 94 50 60 63 50 95 40 63 6 50 40 37Z" fill="url(#g)"/><circle cx="50" cy="50" r="10" fill="#05091f"/></svg>
+    <span>NYX <i>OS</i></span><small>Code</small>
+  </a>
+  <div class="status" id="status" data-kind="idle" role="status"><span>Idle</span></div>
+</header>
+
+<div class="tabs" role="tablist" aria-label="Views">
+  <button type="button" role="tab" data-tab="chat" aria-selected="true">Chat</button>
+  <button type="button" role="tab" data-tab="files" aria-selected="false">Files</button>
+  <button type="button" role="tab" data-tab="term" aria-selected="false">Terminal</button>
+  <button type="button" role="tab" data-tab="preview" aria-selected="false">Preview</button>
+</div>
+
+<main class="main">
+  <section class="pane chat on" data-pane="chat" aria-label="Chat with the agent">
+    <div class="log" id="log" aria-live="polite"></div>
+    <div class="chips" id="chips">
+      <button type="button">Express API with a /hello route and a test page</button>
+      <button type="button">To-do app: Express server + JSON file storage</button>
+      <button type="button">Guestbook with a form, stored in memory</button>
+    </div>
+    <form class="ask" id="ask">
+      <label for="q" hidden>Message</label>
+      <textarea id="q" rows="1" maxlength="1500" placeholder="Describe the server or app to build…"></textarea>
+      <button type="submit" id="send" aria-label="Send">↑</button>
+    </form>
+  </section>
+
+  <section class="pane" data-pane="files" aria-label="Project files">
+    <div class="bar">
+      <button type="button" class="btn go" id="run">Run ▶</button>
+      <button type="button" class="btn" id="stop" disabled>Stop</button>
+      <span class="grow"></span>
+      <button type="button" class="btn" id="copy" disabled>Copy file</button>
+    </div>
+    <div class="files" id="files" role="tablist" aria-label="Files"></div>
+    <p class="empty" id="noFiles">No files yet. Ask the agent in Chat for a server or app, and its files appear here. You can edit them before running.</p>
+    <textarea id="editor" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="File content" hidden></textarea>
+  </section>
+
+  <section class="pane" data-pane="term" aria-label="Terminal output">
+    <pre id="term" aria-live="off">Output of npm install and your server appears here.
+</pre>
+  </section>
+
+  <section class="pane" data-pane="preview" aria-label="Server preview">
+    <div class="bar"><span class="url" id="url">No server running yet</span><button type="button" class="btn" id="reload" disabled>Reload</button></div>
+    <iframe id="preview" title="Preview of the running server"></iframe>
+  </section>
+</main>
+<p class="note">Node.js runs in your browser through WebContainers by StackBlitz, not on NYX OS servers. Works best in Chrome or Edge on a computer. Nothing here is saved: copy the files you want to keep. <a href="/">Back to NYX OS</a></p>
+
+<script type="module">
+/* NYX OS Code
+   1. The agent (POST /api/agent, mode "project") answers with text plus files as fenced blocks: ```lang path
+   2. The files are kept in memory here, shown in Files (editable) and written into a WebContainer.
+   3. Run = npm install (when package.json changed) + npm start; the server's URL is shown in Preview. */
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const WC_URLS = ['https://cdn.jsdelivr.net/npm/@webcontainer/api@1.6.4/+esm', 'https://cdn.jsdelivr.net/npm/@webcontainer/api@1.6.4/dist/index.js'];
+const files = new Map();            // path → content
+const history = [];                 // what is sent to the agent: user text and a short note of what the agent wrote
+let active = null, wc = null, booting = null, proc = null, installedPkg = null, busy = false, running = false, serverUrl = '', runId = 0;
+
+/* ---------- small UI helpers ---------- */
+const statusEl = $('#status');
+function setStatus(text, kind = 'idle'){ statusEl.dataset.kind = kind; statusEl.firstElementChild.textContent = text; }
+function show(tab){
+  $$('.tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === tab)));
+  $$('.pane').forEach(p => p.classList.toggle('on', p.dataset.pane === tab));
+  const b = $(`.tabs button[data-tab=${tab}] .dot`); if (b) b.remove();
+}
+function flag(tab){ const b = $(`.tabs button[data-tab=${tab}]`); if (b.getAttribute('aria-selected') !== 'true' && !b.querySelector('.dot')){ const d = document.createElement('i'); d.className = 'dot'; b.append(d); } }
+const wide = () => matchMedia('(min-width:900px)').matches;
+$$('.tabs button').forEach(b => b.addEventListener('click', () => show(b.dataset.tab)));
+if (wide()) show('files');
+
+const termEl = $('#term');
+function term(text){
+  // strip colour codes and cursor movement, keep it readable; carriage returns (npm's spinner) become nothing
+  text = String(text).replace(/\x1b\[[0-9;?]*[ -\/]*[@-~]/g, '').replace(/\x1b[()][A-Z0-9]/g, '').replace(/\r(?!\n)/g, '');
+  if (!text) return;
+  termEl.textContent = (termEl.textContent + text).slice(-60000); termEl.scrollTop = termEl.scrollHeight;
+}
+
+/* ---------- files ---------- */
+const filesEl = $('#files'), editor = $('#editor');
+function renderFiles(){
+  filesEl.textContent = '';
+  const names = [...files.keys()].sort((a, b) => (a.includes('/') - b.includes('/')) || a.localeCompare(b));
+  if (!files.has(active)) active = names.includes('server.js') ? 'server.js' : names[0] || null;
+  for (const n of names){
+    const b = document.createElement('button'); b.type = 'button'; b.role = 'tab'; b.textContent = n; b.setAttribute('aria-selected', String(n === active));
+    b.addEventListener('click', () => { active = n; renderFiles(); }); filesEl.append(b);
+  }
+  $('#noFiles').hidden = names.length > 0; editor.hidden = !active; $('#copy').disabled = !active;
+  if (active && editor.dataset.path !== active){ editor.value = files.get(active); editor.dataset.path = active; editor.scrollTop = 0; }
+  else if (active && editor.value !== files.get(active) && document.activeElement !== editor) editor.value = files.get(active);
+}
+editor.addEventListener('input', () => { if (active) files.set(active, editor.value); });
+$('#copy').addEventListener('click', async e => {
+  const b = e.currentTarget; try { await navigator.clipboard.writeText(files.get(active) || ''); b.textContent = 'Copied'; } catch { b.textContent = 'Copy failed'; }
+  setTimeout(() => { b.textContent = 'Copy file'; }, 1500);
+});
+
+/* ---------- WebContainer ---------- */
+function toTree(){
+  const root = {};
+  for (const [path, contents] of files){
+    const parts = path.split('/'); let dir = root;
+    for (const p of parts.slice(0, -1)){ dir[p] = dir[p] && dir[p].directory ? dir[p] : { directory: {} }; dir = dir[p].directory; }
+    dir[parts[parts.length - 1]] = { file: { contents } };
+  }
+  return root;
+}
+function boot(){
+  if (booting) return booting;
+  booting = (async () => {
+    if (!self.crossOriginIsolated) throw new Error('This browser did not enable the isolation WebContainers need. Open this page directly (not inside another app or frame) in Chrome or Edge.');
+    setStatus('Starting Node.js…', 'busy');
+    let mod, lastErr;
+    for (const u of WC_URLS){ try { mod = await import(u); if (mod && mod.WebContainer) break; } catch (e){ lastErr = e; } }
+    if (!mod || !mod.WebContainer) throw new Error('Could not load WebContainers (' + (lastErr && lastErr.message || 'network') + ').');
+    wc = await mod.WebContainer.boot();
+    wc.on('server-ready', (port, url) => {
+      serverUrl = url; running = true; $('#url').textContent = url + '  (port ' + port + ')'; $('#reload').disabled = false; $('#preview').src = url;
+      setStatus('Server running on port ' + port, 'ok'); if (wide() || $('.tabs button[data-tab=term]').getAttribute('aria-selected') === 'true' || $('.tabs button[data-tab=files]').getAttribute('aria-selected') === 'true') show('preview'); else flag('preview');
+    });
+    wc.on('error', e => term('\n[webcontainer] ' + (e && e.message || e) + '\n'));
+    return wc;
+  })();
+  booting.catch(() => { booting = null; });
+  return booting;
+}
+function pipe(p){ p.output.pipeTo(new WritableStream({ write: term })).catch(() => {}); return p; }
+async function stop(quiet){
+  if (proc){ try { proc.kill(); } catch {} proc = null; }
+  running = false; $('#stop').disabled = true;
+  if (!quiet){ setStatus('Stopped', 'idle'); term('\n[stopped]\n'); }
+}
+async function run(){
+  if (!files.size){ show('chat'); return; }
+  const id = ++runId; $('#run').disabled = true;
+  try {
+    await boot(); if (id !== runId) return;
+    await stop(true);
+    await wc.mount(toTree());
+    const pkg = files.get('package.json');
+    if (pkg !== undefined && pkg !== installedPkg){
+      try { JSON.parse(pkg); } catch (e){ throw new Error('package.json is not valid JSON: ' + e.message); }
+      setStatus('Installing packages…', 'busy'); term('\n$ npm install\n'); if (!wide()) flag('term');
+      const inst = pipe(await wc.spawn('npm', ['install', '--no-audit', '--no-fund']));
+      const code = await inst.exit; if (id !== runId) return;
+      if (code !== 0) throw new Error('npm install failed (exit ' + code + '). See Terminal.');
+      installedPkg = pkg;
+    }
+    let cmd = ['npm', ['run', 'start']];
+    let hasStart = false; try { hasStart = !!JSON.parse(pkg || '{}').scripts?.start; } catch {}
+    if (!hasStart){ const entry = ['server.js', 'index.js', 'app.js', 'main.js'].find(f => files.has(f)); if (!entry) throw new Error('No "start" script in package.json and no server.js to run.'); cmd = ['node', [entry]]; }
+    setStatus('Starting server…', 'busy'); term('\n$ ' + cmd[0] + ' ' + cmd[1].join(' ') + '\n');
+    const p = proc = pipe(await wc.spawn(cmd[0], cmd[1])); $('#stop').disabled = false;
+    p.exit.then(code => { if (proc !== p) return; proc = null; $('#stop').disabled = true; term('\n[process exited with code ' + code + ']\n');
+      if (running || code !== 0) setStatus(code === 0 ? 'Finished' : 'Server stopped with an error — see Terminal', code === 0 ? 'idle' : 'bad'); else setStatus('Finished (no server was started)', 'idle'); running = false; if (code !== 0) flag('term'); });
+  } catch (e){
+    if (id === runId){ setStatus(e.message, 'bad'); term('\n[error] ' + e.message + '\n'); flag('term'); }
+  } finally { if (id === runId) $('#run').disabled = false; }
+}
+$('#run').addEventListener('click', run);
+$('#stop').addEventListener('click', () => stop(false));
+$('#reload').addEventListener('click', () => { if (serverUrl) $('#preview').src = serverUrl; });
+
+/* ---------- chat ---------- */
+const log = $('#log'), q = $('#q');
+function msg(cls, text){ const d = document.createElement('div'); d.className = 'msg ' + cls; d.textContent = text; log.append(d); log.scrollTop = log.scrollHeight; return d; }
+const SAFE_PATH = /^(?!\/)(?!.*\.\.)[\w.@-]+(?:\/[\w.@-]+)*$/;
+// reply → { text, written: [paths] }; blocks are ```lang path  (a bare path as the only word also counts)
+function parse(reply){
+  const written = []; let text = '', last = 0, m;
+  const re = /```([^\n`]*)\n([\s\S]*?)(?:\n```|```|$)/g;
+  while ((m = re.exec(reply))){
+    const info = m[1].trim().split(/\s+/).filter(Boolean), path = (info.length > 1 ? info[info.length - 1] : (info[0] || '')).replace(/^(?:file=|path=)/, '').replace(/^\.\//, '');
+    text += reply.slice(last, m.index); last = re.lastIndex;
+    if (path.includes('.') && path.length <= 120 && SAFE_PATH.test(path) && !path.startsWith('node_modules/') && files.size + written.length < 40){ files.set(path, m[2].replace(/\s+$/, '') + '\n'); if (!written.includes(path)) written.push(path); }
+    else text += '\n' + m[2] + '\n';
+    if (m.index === re.lastIndex) re.lastIndex++;
+  }
+  text += reply.slice(last);
+  return { text: text.replace(/\n{3,}/g, '\n\n').trim(), written };
+}
+async function ask(text){
+  text = String(text || '').trim(); if (!text || busy) return;
+  busy = true; $('#send').disabled = true; $('#chips').hidden = true; q.value = ''; q.style.height = '';
+  msg('user', text); history.push({ role: 'user', content: text });
+  const wait = msg('ai wait', 'Writing code…');
+  try {
+    const ac = new AbortController(), t = setTimeout(() => ac.abort(), 65000);
+    const r = await fetch('/api/agent', { method: 'POST', signal: ac.signal, headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ mode: 'project', messages: history.slice(-8), files: [...files].map(([path, content]) => ({ path, content })) }) }).finally(() => clearTimeout(t));
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || !j.reply){ wait.className = 'msg ai err'; wait.textContent = j.reply || 'The agent could not be reached. Please try again.'; history.pop(); }
+    else {
+      const out = parse(j.reply);
+      wait.className = 'msg ai'; wait.textContent = out.text || (out.written.length ? 'Done.' : j.reply);
+      history.push({ role: 'assistant', content: (out.text || 'Done.') + (out.written.length ? '\n[wrote: ' + out.written.join(', ') + ']' : '') });
+      if (out.written.length){
+        const box = document.createElement('div'); box.className = 'wrote';
+        for (const p of out.written){ const b = document.createElement('button'); b.type = 'button'; b.textContent = p; b.addEventListener('click', () => { active = p; renderFiles(); show('files'); }); box.append(b); }
+        wait.append(box); active = out.written.includes('server.js') ? 'server.js' : out.written[0]; editor.dataset.path = ''; renderFiles(); flag('files'); run();
+      }
+    }
+  } catch (e){ wait.className = 'msg ai err'; wait.textContent = e.name === 'AbortError' ? 'That took too long. Try asking for something smaller.' : 'The agent could not be reached. Please try again.'; history.pop(); }
+  log.scrollTop = log.scrollHeight; busy = false; $('#send').disabled = false;
+}
+$('#ask').addEventListener('submit', e => { e.preventDefault(); ask(q.value); });
+q.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && wide()){ e.preventDefault(); ask(q.value); } });
+q.addEventListener('input', () => { q.style.height = ''; q.style.height = Math.min(120, q.scrollHeight) + 'px'; });
+$$('#chips button').forEach(b => b.addEventListener('click', () => ask(b.textContent)));
+
+msg('ai', 'Hi — tell me what to build: an API, a small web app, a bot backend. I write the files, install the packages and run the server right here in your browser.');
+renderFiles();
+if (!self.crossOriginIsolated) setStatus('Node.js cannot run in this browser view — files can still be written and copied', 'bad');
+</script>
+</body>
+</html>
