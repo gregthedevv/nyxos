@@ -952,10 +952,10 @@ body{background:#05091f}
  .nyx-hero-actions{bottom:calc(46px + clamp(22px,4vw,56px))}
  .nyx-live{bottom:calc(46px + clamp(28px,4.6vw,62px))}
 }
-.tok-bar{margin-bottom:14px}
-.tok-bar .tok-tabs{order:1}
-.tok-bar .tok-search{order:2;flex:0 1 420px;min-width:min(320px,100%)}
-@media(max-width:900px){ .tok-bar .tok-search{order:0;flex:1 1 100%} }
+.tok-head{margin-bottom:14px}
+.tok-head .tok-tabs{order:1}
+.tok-head .tok-search{order:2;flex:1 1 240px;min-width:0;max-width:420px;margin-left:auto}
+@media(max-width:900px){ .tok-head .tok-search{order:0;flex:1 1 100%;max-width:none;margin-left:0} }
 
 </style>
 </head>
@@ -1080,7 +1080,7 @@ body{background:#05091f}
     </section>
 
     <section class="section veil" id="markets" data-section>
-      <div class="rd-bar tok-bar">
+      <div class="rd-bar tok-head">
         <form class="tok-search reveal d2" id="tokSearch" role="search">
           <label class="sr" for="tokQ">Search tokens</label>
           <input id="tokQ" name="q" placeholder="Search name, symbol or 0x address" autocomplete="off" maxlength="100">
