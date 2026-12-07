@@ -3403,10 +3403,11 @@ const AgentChat = (() => {
   const history = []; let busy = false;
   function msg(cls, text){ const d = document.createElement('div'); d.className = 'msg ' + cls; d.textContent = text; log.append(d); log.scrollTop = log.scrollHeight; return d; }
   /* ---- code the agent writes: shown as a block with Copy, and Run for html / javascript ----
+     html and javascript run as they are; python and sql run through Pyodide and sql.js.
      Run puts the code in an <iframe sandbox="allow-scripts"> (no same-origin): it gets its own empty origin,
      so it cannot read this page, its storage, the session cookie or the wallet. */
   const runModal = $('#runModal'), runFrame = $('#runFrame'); let lastRun = null;
-  const RUNNABLE = { html: 'html', htm: 'html', svg: 'html', javascript: 'js', js: 'js', mjs: 'js' };
+  const RUNNABLE = { html: 'html', htm: 'html', svg: 'html', javascript: 'js', js: 'js', mjs: 'js', python: 'py', py: 'py', python3: 'py', sql: 'sql', sqlite: 'sql' };
   const jsDoc = code => `<!doctype html><meta charset="utf-8"><style>body{margin:0;padding:14px 16px;background:#070b22;color:#e9faff;font:13px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}div{white-space:pre-wrap;word-break:break-word}.e{color:#ff7a9c}.d{color:#8a93c8}</style><body><script>
 (function(){var out=function(c,a){var d=document.createElement('div');d.className=c;d.textContent=[].map.call(a,function(v){if(typeof v==='string')return v;if(v instanceof Error)return v.name+': '+v.message;try{return JSON.stringify(v,function(k,x){return typeof x==='bigint'?x+'n':x},2)}catch(e){return String(v)}}).join(' ');document.body.appendChild(d)};
 ['log','info','warn','debug','table'].forEach(function(k){console[k]=function(){out('',arguments)}});console.error=function(){out('e',arguments)};
@@ -3415,10 +3416,34 @@ setTimeout(function(){if(!document.querySelector('div'))out('d',['(no output —
 <\/script><script type="module">
 ${code.replace(/<\/script/gi, '<\\/script')}
 <\/script>`;
+  // Python (Pyodide) and SQLite (sql.js) are WebAssembly builds loaded from a CDN inside the same sandbox frame
+  const OUT_CSS = 'body{margin:0;padding:14px 16px;background:#070b22;color:#e9faff;font:13px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}div{white-space:pre-wrap;word-break:break-word}.e{color:#ff7a9c}.d{color:#8a93c8}table{border-collapse:collapse;margin:0 0 14px;font-size:12.5px}th,td{border:1px solid rgba(255,255,255,.16);padding:5px 10px;text-align:left;white-space:nowrap}th{color:#45e6ff;font-weight:600;background:rgba(123,107,255,.14)}.w{overflow-x:auto}';
+  const lit = code => JSON.stringify(code).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
+  const pyDoc = code => `<!doctype html><meta charset="utf-8"><style>${OUT_CSS}</style><body><div class="d" id="st">Loading Python… the first run downloads about 10 MB.</div>
+<script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"><\/script><script>
+(async function(){var st=document.getElementById('st'),n=0,out=function(c,t){n++;var d=document.createElement('div');d.className=c;d.textContent=t;document.body.appendChild(d)};
+try{ if(typeof loadPyodide!=='function') throw new Error('Python could not be loaded. Check your connection and press Run again.');
+  var py=await loadPyodide({stdout:function(t){out('',t)},stderr:function(t){out('e',t)}}), code=${lit(code)};
+  st.textContent='Loading packages…'; await py.loadPackagesFromImports(code); st.remove();
+  var r=await py.runPythonAsync(code); if(r!==undefined&&r!==null) out('d','→ '+String(r)); if(!n) out('d','(no output — use print() to show a result)');
+}catch(e){ if(st.parentNode) st.remove(); out('e',String(e&&e.message||e)); }})();
+<\/script>`;
+  const sqlDoc = code => `<!doctype html><meta charset="utf-8"><style>${OUT_CSS}</style><body><div class="d" id="st">Loading SQLite…</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.8.0/sql-wasm.js"><\/script><script>
+(async function(){var st=document.getElementById('st'),out=function(c,t){var d=document.createElement('div');d.className=c;d.textContent=t;document.body.appendChild(d)};
+try{ if(typeof initSqlJs!=='function') throw new Error('SQLite could not be loaded. Check your connection and press Run again.');
+  var SQL=await initSqlJs({locateFile:function(f){return 'https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.8.0/'+f}}), db=new SQL.Database(), res=db.exec(${lit(code)}); st.remove();
+  res.forEach(function(t){var w=document.createElement('div'),tb=document.createElement('table'),hr=tb.insertRow();w.className='w';
+    t.columns.forEach(function(c){var th=document.createElement('th');th.textContent=c;hr.appendChild(th)});
+    t.values.slice(0,500).forEach(function(row){var tr=tb.insertRow();row.forEach(function(v){tr.insertCell().textContent=v===null?'NULL':(v instanceof Uint8Array?'[blob '+v.length+' bytes]':String(v))})});
+    w.appendChild(tb);document.body.appendChild(w);out('d',t.values.length+(t.values.length===1?' row':' rows')+(t.values.length>500?' (first 500 shown)':''))});
+  if(!res.length) out('d','Done. No rows returned — add a SELECT to see data.');
+}catch(e){ if(st.parentNode) st.remove(); out('e',String(e&&e.message||e)); }})();
+<\/script>`;
   function run(kind, code, lang){
     lastRun = [kind, code, lang]; $('#runLang').textContent = lang || kind;
     runModal.hidden = false; document.body.classList.add('run-open');
-    runFrame.srcdoc = ''; requestAnimationFrame(() => { runFrame.srcdoc = kind === 'js' ? jsDoc(code) : code; });
+    runFrame.srcdoc = ''; requestAnimationFrame(() => { runFrame.srcdoc = kind === 'js' ? jsDoc(code) : kind === 'py' ? pyDoc(code) : kind === 'sql' ? sqlDoc(code) : code; });
   }
   function closeRun(){ runModal.hidden = true; document.body.classList.remove('run-open'); runFrame.srcdoc = ''; }
   function codeBlock(el, lang, code){
@@ -3443,7 +3468,7 @@ ${code.replace(/<\/script/gi, '<\\/script')}
   function setOpen(on){
     panel.classList.toggle('open', on); document.body.classList.toggle('ai-open', on);
     panel.setAttribute('aria-hidden', String(!on)); fab.setAttribute('aria-expanded', String(on));
-    if (on){ if (!log.children.length) msg('ai', 'Hi — I am the NYX OS agent. I can look up any Montra token on Elysium, show what is trending or climbing, explain how to launch with one post on X, and write code you can run right here.'); setTimeout(() => input.focus(), 250); }
+    if (on){ if (!log.children.length) msg('ai', 'Hi — I am the NYX OS agent. I can look up any Montra token on Elysium, show what is trending or climbing, explain how to launch with one post on X, and write code (HTML, JavaScript, Python, SQL) you can run right here.'); setTimeout(() => input.focus(), 250); }
   }
   async function ask(text){
     text = String(text || '').trim(); if (!text || busy) return;
